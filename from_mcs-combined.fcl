@@ -1,10 +1,10 @@
 #include "EventNtuple/fcl/from_mcs-mockdata.fcl"
 
-physics.EventNtuplePath : [ @sequence::EventNtuple.PathExt ] # path for extracted position cosmics
+physics.EventNtuplePath : [ @sequence::EventNtuple.PathExt, @sequence::TrkCrvMatchNoFieldPath ]
 physics.analyzers.EventNtuple.FillTriggerInfo: false
 physics.analyzers.EventNtuple.FitType : "KinematicLine"
 physics.analyzers.EventNtuple.trk.fillTrkDtDt : false
-physics.analyzers.EventNtuple.trk.fillHitCalibs : false
+physics.analyzers.EventNtuple.trk.fillHitCalibs : true
 physics.analyzers.EventNtuple.trk.mc.fill : false
 # Only the extracted line fit: from_mcs-mockdata.fcl also stores the online tracks and helices, which are not made on this path
 physics.analyzers.EventNtuple.trk.fits : [ @local::Ext ]
@@ -15,7 +15,16 @@ physics.analyzers.EventNtuple.mc.fill : false
 # The EventHeader (event window tag) is made by the CFO decoder, EWMProducer
 physics.analyzers.EventNtuple.EventHeaderTag : "EWMProducer"
 
-physics.analyzers.EventNtuple.crv.fill : false
+# Time clusters, and the subset that passes CosmicShowerFilter (not used by the line finding). No hit branches: the
+# makeSH combo hits they index are not kept in the pass 1 output
+physics.analyzers.EventNtuple.timeclusters.fill : true
+physics.analyzers.EventNtuple.timeclusters.tags  : [ "SimpleTimeCluster", "CosmicShowerFilter" ]
+physics.analyzers.EventNtuple.timeclusters.names  : [ "timeclusters", "showerfilteredtimeclusters" ]
+# Line seeds and their hits, for the events with more than one line per time cluster
+physics.analyzers.EventNtuple.lineseeds.fill : true
+physics.analyzers.EventNtuple.lineseeds.tags  : [ "LineFinder" ]
+physics.analyzers.EventNtuple.lineseeds.names  : [ "lineseeds" ]
+physics.analyzers.EventNtuple.lineseeds.fillHitsFor : [ "lineseeds" ]
 
 services.GeometryService.inputFile: "Production/JobConfig/cosmic/geom_cosmic_extracted.txt"
 physics.analyzers.EventNtuple.crv.fill : true
@@ -31,3 +40,9 @@ physics.analyzers.EventNtuple.calo.mc.fill : false
 # MSD info
 physics.analyzers.EventNtuple.msd.fill : true
 physics.analyzers.EventNtuple.msd.hitsTag : "MSDHitMaker"
+
+# Track-CRV association of the line fits (<trk>crv, <trk>crvxings, <trk>crvcands); pass 1 keeps every CRV pulse, so the layer probe is complete
+physics.producers.TrkCrvMatchLineNtuple.CrvCoincidenceClusterCollection : "CrvCoincidenceClusterFinder"
+physics.producers.TrkCrvMatchLineNtuple.CrvRecoPulseCollection : "CrvRecoPulses"
+physics.producers.TrkCrvMatchLineNtuple.ProbeAllPulses : true
+physics.analyzers.EventNtuple.trk.fits[0].trkCrvMatchTags : [ "TrkCrvMatchLineNtuple" ]
