@@ -1,0 +1,48 @@
+#A script to plot coincidence cluster time differences between different sector types
+#to find the time offsets between sector types
+
+#contact: R. Ehrlich
+
+#include "mu2e-trig-config/core/trigProducers.fcl"
+#include "Offline/fcl/standardProducers.fcl"
+#include "Offline/fcl/standardServices.fcl"
+#include "Offline/CRVReco/fcl/prolog.fcl"
+
+process_name : SectorTimeOffsets
+
+services :
+{
+  @table::Services.Core
+  @table::Services.Reco
+}
+
+source :
+{
+  module_type : RootInput
+  fileNames   : @nil
+  maxEvents   : -1
+}
+
+physics :
+{
+  analyzers :
+  {
+    CrvSectorTimeOffsets:
+    {
+      module_type                     : CrvSectorTimeOffsets
+      crvCoincidenceClusterModuleLabel: "CrvCoincidenceClusterFinder"
+      maxClusterTimeDifference        : 30  //ns
+      pdfFileName                     : "sectorTimeOffsetsExtracted.pdf"
+      sectorTypePairs                 : [ [1,2], [1,3], [1,4] ]
+    }
+  }
+
+  t1 : [ ]
+  e1 : [ CrvSectorTimeOffsets ]
+
+  trigger_paths  : [t1]
+  end_paths      : [e1]
+
+}
+
+services.TFileService.fileName : "sectorTimeOffsetsExtracted.root"

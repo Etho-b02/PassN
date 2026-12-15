@@ -1,0 +1,125 @@
+#include "Offline/CRVResponse/fcl/prolog.fcl"
+#include "Offline/CRVDQM/fcl/prolog.fcl"
+#include "PassN/Tracker/TrkRecoFromFragments.fcl"
+
+physics.producers : {
+    @table::physics.producers
+    @table::CaloReco.producers
+    @table::CaloCluster.producers
+    CaloDigis : @local::DAQ.producers.CaloDigis
+    CrvDigi :
+    {
+      module_type   : CrvDigisFromArtdaqFragmentsFEBII
+      diagLevel     : 0
+      useROC4asROC2 : true
+    }
+    CrvRecoPulses: @local::CrvRecoPulses
+    CrvCoincidenceClusterFinder: @local::CrvCoincidenceClusterFinder
+    MSDHitMaker : {
+      module_type: MSDHitsFromDTCEvents
+      debugLevel: 0
+    }
+  }
+physics.analyzers : {
+    CrvDQMcollector: @local::CrvDQMcollector
+    # CRV DQM histograms (Mu2e/DQM modules, Offline/CRVDQM clients) of the CRVRecoPath products
+    crvDigiDQM : {
+      module_type   : DqmCrvDigi
+      configuration : "extracted"
+      digiTag       : "CrvDigi"
+      statusTag     : "CrvDigi"
+      dqm           : @local::CRVDQM.Digi
+    }
+    crvStatusDQM : {
+      module_type   : DqmCrvStatus
+      configuration : "extracted"
+      statusTag     : "CrvDigi"
+      daqErrorTag   : "CrvDigi"
+      dqm           : @local::CRVDQM.Status
+    }
+    crvRecoDQM : {
+      module_type   : DqmCrvReco
+      configuration : "extracted"
+      clusterTag    : "CrvCoincidenceClusterFinder"
+      pulseTag      : "CrvRecoPulses"
+      dqm           : @local::CRVDQM.Reco
+    }
+  }
+physics.CaloRecoPath : [ CaloDigis, CaloRecoDigiMaker, CaloHitMaker, CaloProtoClusterMaker, CaloClusterMaker ]
+physics.CRVRecoPath : [ CrvDigi, CrvRecoPulses, CrvCoincidenceClusterFinder ]
+physics.RecoPath : [ CaloDigis, CaloRecoDigiMaker, CaloHitMaker, CaloProtoClusterMaker, CaloClusterMaker, @sequence::physics.RecoPath ]
+physics.CRVEndPath : [ CrvDQMcollector, crvDigiDQM, crvStatusDQM, crvRecoDQM ]
+physics.MSDRecoPath : [ EWMProducer, MSDHitMaker ]
+physics.trigger_paths  : [RecoPath, CaloRecoPath, CRVRecoPath, MSDRecoPath]
+physics.end_paths : [CRVEndPath, EndPath]
+
+outputs.KinematicLineOutput.SelectEvents : []
+outputs.KinematicLineOutput.outputCommands : [ "drop *_*_*_*",
+      @sequence::Reconstruction.GeneralProducts,
+      @sequence::Reconstruction.HighRecoProducts,
+      @sequence::Reconstruction.MidRecoProducts,
+      "keep *_DummyLumiInfo_*_*",
+      "keep *_TriggerResults_*_*",
+      "keep mu2e::CrvRecoPulses_*_*_*",
+      "keep mu2e::CrvDigis_*_*_*",
+      "keep mu2e::CrvDAQerrors_*_*_*",
+      "keep *_EWMProducer_*_*",
+      "keep mu2e::CrvCoincidenceClusters_*_*_*",
+      "keep mu2e::CrvStatuss_*_*_*",
+      "drop artdaq::*_*_*_*" ,
+      "drop mu2e::CrvDigis_*_NZS_*",
+      "keep *_MSDHitMaker_*_*",
+      # tracker pattern recognition, for the time cluster and line seed ntuple branches
+      "keep mu2e::TimeClusters_SimpleTimeCluster_*_*",
+      "keep mu2e::TimeClusters_CosmicShowerFilter_*_*",
+      "keep mu2e::CosmicTrackSeeds_LineFinder_*_*"
+    ]
+
+# measured detector positions (geom_common_commissioning_v02.txt, renamed extracted v06 in Offline#2082)
+services.GeometryService.inputFile : "Offline/Mu2eG4/geom/geom_common_extracted_v06.txt"
+
+### TRK CONFIG ###
+# Iterative line finding (Offline#2077): up to 3 lines per time cluster, each found after removing the previous
+# lines' hits, e.g. a cosmic and an electron it knocks out. A hit counts only if the line agrees with its position
+# along the wire.
+physics.producers.LineFinder.MaxLines : 3
+physics.producers.LineFinder.MaxWireDistPull : 3
+# Skip lines parallel to the planes (dz = 0): KKLine can't fit them. The shower filter removed the clusters that make them
+physics.producers.LineFinder.SkipFlatLines : true
+# Search all time clusters: within a panel, with hits sorted by straw number, CosmicShowerFilter calls a cluster a
+# shower if the hits change layer twice, or if hits leave too many live straws out. That rejects nearly every cluster
+# with two tracks, but also some single tracks, e.g. a cosmic nearly parallel to the planes that hits three
+# neighbouring straws (layers 0, 1, 0). Most of the clusters this adds have one line. The filter still runs, and its
+# clusters are stored to show which ones it would have rejected
+physics.producers.LineFinder.TimeClusterCollection : "SimpleTimeCluster"
+
+### CALO CONFIG ###
+#Real data
+physics.producers.CaloRecoDigiMaker.caloDigiCollection : CaloDigis
+physics.producers.SelectReco.CaloDigiCollection : CaloDigis
+# for combined runs turn on calo in kkline
+physics.producers.KKLine.KKFitSettings.UseCaloCluster : true
+physics.producers.LineFinder.AddCaloClusters: true
+
+#No beam
+physics.producers.CaloRecoDigiMaker.UseProtonBunchTime : false
+
+#Use database
+services.ProditionsService.calCalib.useDb : true
+
+### CRV CONFIG ###
+#include "Offline/CRVReco/fcl/epilog_extracted.fcl"
+physics.producers.CrvRecoPulses.removeRingingArtifacts : true  //remove ringing artifacts in a waveform
+services.ProditionsService.crvStatus.useDb : true
+services.ProditionsService.crvCalib.useDb  : true
+services.ProditionsService.eventTiming.useDb  : true
+
+# temporary calibrations
+#include "PassN/Tracker/trackercalibrations.fcl"
+
+# for now hard code KPP_reco purpose with most recent version
+services.DbService.purpose : "KPP_reco"
+services.DbService.version: ""
+# services.DbService.textFile : []
+# for now fall back to the nearest earlier IOV for runs without calibraitons
+services.DbService.nearestMatch : true

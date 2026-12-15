@@ -23,12 +23,14 @@ physics : {
       makeSTMDigis : {
          module_type             : STMDigisFromFragments
          stmTag                  : "daq:ContainerSTM"
-         verbosityLevel          : 1
-         saveSTMFragSummary      : true
-         saveRawWaveformsHPGe    : false
-         saveZSWaveformsHPGe     : false
-         saveRawWaveformsLaBr    : false
-         saveZSWaveformsLaBr     : false
+         verbosityLevel          : 0
+         saveSTMFragSummary : true
+         saveRawWaveformsWithHeaderHPGe: false
+         saveRawWaveformsHPGe: false
+         saveZSWaveformsHPGe: false
+         saveRawWaveformsWithHeaderLaBr: false
+         saveRawWaveformsLaBr: false
+         saveZSWaveformsLaBr: false
         }
    }
 
@@ -44,10 +46,10 @@ physics : {
          HPGefragSummaryTag  : "makeSTMDigis:stmFragSummaryHPGe"
          LaBrfragSummaryTag  : "makeSTMDigis:stmFragSummaryLaBr"
 
-         HPGeSlope           : 0.374 // KeV per ADC
-         HPGeIntercept       : 1.063 // KeV
-         LaBrSlope           : 0.358 // KeV per ADC
-         LaBrIntercept       : 6.097 // KeV
+         HPGeSlope           : 0.374 # KeV per ADC
+         HPGeIntercept       : 1.063 # KeV
+         LaBrSlope           : 0.358 # KeV per ADC
+         LaBrIntercept       : 6.097 # KeV
       }
    }
    # setup paths

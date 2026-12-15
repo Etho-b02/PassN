@@ -25,17 +25,13 @@ source :
 
 physics :
 {
-  producers :
-  {
-    @table::EventNtuple.producers
-  }
   analyzers :
   {
     @table::EventNtuple.analyzers
   }
 
-  t1 : [ @sequence::EventNtuple.PathNoMC ]
-  e1 : [ @sequence::EventNtuple.EndPathNoMC ]
+  t1 : [ ]
+  e1 : [ @sequence::EventNtuple.EndPath ]
 
   trigger_paths  : [t1]
   end_paths      : [e1]
@@ -43,23 +39,29 @@ physics :
 }
 
 #include "Production/JobConfig/common/epilog.fcl"
-physics.analyzers.EventNtuple.FillMCInfo : false
-physics.analyzers.EventNtuple.FillCRVDigis : true
-physics.analyzers.EventNtuple.FillCRVPulses : false
-physics.analyzers.EventNtuple.branches : [ ] # no track branches
-physics.analyzers.EventNtuple.FillCaloClusters : false # no calorimeter
-physics.analyzers.EventNtuple.FillCaloHits : false # no calorimeter
-physics.analyzers.EventNtuple.FillCaloClustersMC : false # no calorimeter
-physics.analyzers.EventNtuple.FillCaloSimInfos : false # no calorimeter
+physics.analyzers.EventNtuple.mc.fill : false
+# The EventHeader (event window tag) is made by the CFO decoder, EWMProducer
+physics.analyzers.EventNtuple.EventHeaderTag : "EWMProducer"
+physics.analyzers.EventNtuple.trk.fill : false
+physics.analyzers.EventNtuple.calo.fill : false
+physics.analyzers.EventNtuple.helices.fill : false
+physics.analyzers.EventNtuple.timeclusters.fill : false
+physics.analyzers.EventNtuple.lineseeds.fill : false
+physics.analyzers.EventNtuple.lumistream.fill : false
+physics.analyzers.EventNtuple.subruns.genEventCount.include : false
+physics.analyzers.EventNtuple.subruns.cosmicLivetime.include : false
 physics.analyzers.EventNtuple.RecoCountTag : ""
 physics.analyzers.EventNtuple.PBTTag : ""
 physics.analyzers.EventNtuple.hasCRV : false  #false prevents skipping events without CRV content in the ntuple
 physics.analyzers.EventNtuple.FillTriggerInfo : false
-physics.analyzers.EventNtuple.CrvDigisTag : "CrvDigi"
-physics.analyzers.EventNtuple.CrvCoincidencesTag: "CrvCoincidenceClusterFinder"
-physics.analyzers.EventNtuple.CrvRecoPulsesTag: "CrvRecoPulses"
+physics.analyzers.EventNtuple.crv.digisTag : "CrvDigi"
+physics.analyzers.EventNtuple.crv.coincidencesTag: "CrvCoincidenceClusterFinder"
+physics.analyzers.EventNtuple.crv.recoPulsesTag: "CrvRecoPulses"
+physics.analyzers.EventNtuple.crv.fillDigis : true
+physics.analyzers.EventNtuple.crv.fillPulses : true
+physics.analyzers.EventNtuple.crv.keepUnclusteredPulses : true
 
-services.TFileService.fileName : "crvRecoExtracted_EventNtuples.root"
+services.TFileService.fileName : "ntd.owner.desc.dsconf.seq.root"
 services.GeometryService.inputFile: "Offline/Mu2eG4/geom/geom_common_extracted.txt"
 services.TimeTracker.printSummary: true
 services.scheduler.wantSummary: true

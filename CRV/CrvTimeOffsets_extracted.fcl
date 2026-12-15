@@ -1,4 +1,5 @@
-#pass1 for data from CRV modules at Wideband
+#A script to plot time differences between different FPGAs of FEBs
+#to find the time offsets of all channels.
 
 #contact: R. Ehrlich
 
@@ -7,7 +8,7 @@
 #include "Offline/fcl/standardServices.fcl"
 #include "Offline/CRVResponse/fcl/prolog.fcl"
 
-process_name : Timing
+process_name : TimeOffsets
 
 services :
 {
@@ -26,27 +27,56 @@ physics :
 {
   analyzers :
   {
-    CrvTimingStudies:
+    CrvTimeOffsets:
     {
-      module_type             : CrvTimingStudies
+      module_type             : CrvTimeOffsets
       crvRecoPulseModuleLabel : CrvRecoPulses
-      PEthreshold             : 10  //PEs
+      PEthreshold             : 16  //PEs
       removeTimeOffsets       : true
+      calibFileName           : "timeOffsetsExtracted.txt"
+      pdfFileName             : "timeOffsetsExtracted.pdf"
+      specialFEBsType1        : []
+      specialFEBsType2        : [28,29]
+      moduleConfigs           : [
+                                  {moduleName: "EX_0"   firstFEB:  0    sides: 2    muonTaggers: false   neighborName: "EX_1"},
+                                  {moduleName: "EX_1"   firstFEB:  4    sides: 2    muonTaggers: false   neighborName: "EX_2"},
+                                  {moduleName: "EX_2"   firstFEB:  8    sides: 2    muonTaggers: false   neighborName: "EX_3"},
+                                  {moduleName: "EX_3"   firstFEB: 12    sides: 2    muonTaggers: false   neighborName: ""},
+                                  {moduleName: "T1_0"   firstFEB: 24    sides: 1    muonTaggers: false   neighborName: "T1_1"},
+                                  {moduleName: "T1_1"   firstFEB: 26    sides: 1    muonTaggers: false   neighborName: ""},
+                                  {moduleName: "T2_0"   firstFEB: 16    sides: 2    muonTaggers: false   neighborName: "T2_1"},
+                                  {moduleName: "T2_1"   firstFEB: 20    sides: 2    muonTaggers: false   neighborName: ""},
+                                  {moduleName: "MT_0"   firstFEB: 28    sides: 1    muonTaggers: true    neighborName: ""}
+                                ]
+      specialTimeOffsets      : [
+                                  //sector 1
+                                  {feb: 0    timeOffset:   0.0},   //FEB1 is used as reference
+                                  //sector 3
+                                  {feb: 16   timeOffset: 110.5},   //FEB17 has 72ft longer cable (for testing purpose) //112.0
+                                  //sector 2
+                                  {feb: 24   timeOffset:  -7.0},   //FEB25 has 5ft longer cable  //7.8
+                                  //sector 4
+                                  {feb: 28   timeOffset:  20.5}    //FEB29 has 22ft longer cable //34.0
+                                ]
+      checkOppositeSides      : ["EX_0", "T2_0"]
     }
   }
 
   t1 : [ ]
-  e1 : [ CrvTimingStudies ]
+  e1 : [ CrvTimeOffsets ]
 
   trigger_paths  : [t1]
   end_paths      : [e1]
 
 }
 
-services.TFileService.fileName : "crvRecoExtracted.root"
+services.TFileService.fileName : "timeOffsetsExtracted.root"
 services.GeometryService.inputFile: "Offline/Mu2eG4/geom/geom_common_extracted.txt"
-services.ProditionsService.crvCalib.useDb: true
-services.ProditionsService.crvStatus.useDb: true
-#current status and calibration until we can use the database
-services.DbService.textFile : ["Offline/CRVConditions/data/status_extracted_20260221.txt","Offline/CRVConditions/data/calib_extracted_20260221.txt"]
+services.ProditionsService.crvStatus.useDb : true
+services.ProditionsService.crvCalib.useDb  : true
+services.DbService.purpose : CRV_COMMISSIONING
+services.DbService.version : v1_0
+services.DbService.nearestMatch : false
 services.DbService.verbose : 0
+#current status and calibration until we can use the database
+#services.DbService.textFile : ["Offline/CRVConditions/data/status_extracted_20261029.txt","Offline/CRVConditions/data/calibSiPM_extracted_20261029.txt","Offline/CRVConditions/data/calibTime_extracted_20261029.txt"]

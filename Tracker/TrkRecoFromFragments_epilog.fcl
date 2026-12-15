@@ -1,0 +1,30 @@
+# EventHeader, EventWindowMarker and ProtonBunchTime from the CFO fragment, decoded as in the trigger.
+# Without CFO data it puts a default (off-spill, PBT = 0) marker and header, and warns
+physics.producers.EWMProducer: {
+  @table::TrigDAQProducers.EWMProducer
+  # Select the CFO fragments by instance name: the raw files carry them as daq:CFO (kpp, kpp_crv)
+  # or fragmentAggregator:CFO (kpp_trk)
+  cfoTag      : @erase
+  cfoInstance : "CFO"
+}
+# Straw digis with waveforms for the Offline hit reconstruction. Once mu2e-trig-config#208 renames the
+# trigger's unpacker to makeSD, trigger paths re-run in the same job use this makeSD too: the trigger's
+# hit makers use the firmware fit and ignore the waveforms, so the trigger decisions are unchanged
+physics.producers.makeSD: {
+          module_type: StrawDigisFromArtdaqFragments
+          saveWaveforms : true
+          diagLevel     : 0  # not used yet
+          missingDTCHeaders : false
+          debugBits: []
+          debugMode: 0
+          addressing: "byMnid"
+          onMissingRow: "skip"
+      }
+
+physics.RecoPath: [
+  makeSD,
+  EWMProducer,
+  @sequence::physics.RecoPath
+]
+
+services.ProditionsService.trackerPanelMap.useDb : true

@@ -3,7 +3,7 @@
 #
 #include "Offline/fcl/standardProducers.fcl"
 #include "Offline/fcl/standardServices.fcl"
-#include "Offline/CRVResponse/fcl/prolog.fcl"
+#include "Offline/CRVReco/fcl/prolog.fcl"
 
 process_name : pedestalFinderWideband
 
@@ -41,10 +41,8 @@ physics: {
 }
 
 physics.analyzers.CrvPedestalFinder.tmpDBfileName  : "pedestalsExtracted.txt"
-services.TFileService.fileName : "pedestalsExtracted.root"
-services.GeometryService.inputFile: "Offline/Mu2eG4/geom/geom_common_extracted.txt"
-services.ProditionsService.crvStatus.useDb: true
-services.ProditionsService.crvCalib.useDb: true
-#current status and calibration until we can use the database
-services.DbService.textFile : ["Offline/CRVConditions/data/status_extracted_20260221.txt","Offline/CRVConditions/data/calib_extracted_20260221.txt"]
-services.DbService.verbose : 0
+services.TFileService.fileName     : "pedestalsExtracted.root"
+services.GeometryService.inputFile : "Offline/Mu2eG4/geom/geom_common_extracted.txt"
+services.TimeTracker.printSummary : true
+services.scheduler.wantSummary    : true
+services.message.destinations.log.outputStatistics : true

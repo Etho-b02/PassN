@@ -1,0 +1,21 @@
+#include "Production/JobConfig/reco/Extracted.fcl"
+
+physics.RecoPath: [
+  makeSH,
+  SimpleTimeCluster,
+  CosmicShowerFilter,
+  LineFinder,
+  KKLine,
+  KLFilter,
+  SelectReco
+   ]
+
+# Tracker-only RecoPath: do not schedule the KLPath that Extracted.fcl built from its full RecoPath
+physics.trigger_paths : [ RecoPath ]
+
+#include "PassN/Tracker/TrkReco_epilog.fcl"
+
+# temporary calibrations
+#include "PassN/Tracker/trackercalibrations.fcl"
+services.DbService.purpose : "KPP_reco"
+services.DbService.version: ""

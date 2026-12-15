@@ -1,0 +1,3 @@
+#include "mu2e-trig-config/core/producers/trigDAQProducers.fcl"
+#include "PassN/Tracker/TrkSHDFromDigi.fcl"
+#include "PassN/Tracker/TrkRecoFromFragments_epilog.fcl"

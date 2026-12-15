@@ -5,7 +5,8 @@
 #include "mu2e-trig-config/core/trigProducers.fcl"
 #include "Offline/fcl/standardProducers.fcl"
 #include "Offline/fcl/standardServices.fcl"
-#include "Offline/CRVResponse/fcl/prolog.fcl"
+#include "Offline/CRVReco/fcl/prolog.fcl"
+#include "Offline/CRVDQM/fcl/prolog.fcl"
 #include "EventNtuple/fcl/prolog.fcl"
 
 process_name : CrvPass1
@@ -27,6 +28,13 @@ physics :
 {
   producers :
   {
+    # CFO decoding as in the trigger, selecting the fragments by instance name: the raw files carry
+    # them as daq:CFO (kpp, kpp_crv) or fragmentAggregator:CFO (kpp_trk)
+    EWMProducer : {
+      @table::TrigDAQProducers.EWMProducer
+      cfoTag      : @erase
+      cfoInstance : "CFO"
+    }
     CrvDigi :
     {
       module_type   : CrvDigisFromArtdaqFragmentsFEBII
@@ -35,16 +43,38 @@ physics :
     }
     CrvRecoPulses: @local::CrvRecoPulses
     CrvCoincidenceClusterFinder: @local::CrvCoincidenceClusterFinder
-    @table::EventNtuple.producers
   }
   analyzers :
   {
-    CrvDQMcollector: @local::CrvDQMcollector
+    crvDigiDQM :
+    {
+      module_type   : DqmCrvDigi
+      configuration : "extracted"
+      digiTag       : "CrvDigi"
+      statusTag     : "CrvDigi"
+      dqm           : @local::CRVDQM.Digi
+    }
+    crvStatusDQM :
+    {
+      module_type   : DqmCrvStatus
+      configuration : "extracted"
+      statusTag     : "CrvDigi"
+      daqErrorTag   : "CrvDigi"
+      dqm           : @local::CRVDQM.Status
+    }
+    crvRecoDQM :
+    {
+      module_type   : DqmCrvReco
+      configuration : "extracted"
+      clusterTag    : "CrvCoincidenceClusterFinder"
+      pulseTag      : "CrvRecoPulses"
+      dqm           : @local::CRVDQM.Reco
+    }
     @table::EventNtuple.analyzers
   }
 
-  t1 : [ CrvDigi, CrvRecoPulses, CrvCoincidenceClusterFinder, @sequence::EventNtuple.PathNoMC ]
-  e1 : [ CrvDQMcollector, outfileReco, @sequence::EventNtuple.EndPathNoMC ]
+  t1 : [ EWMProducer, CrvDigi, CrvRecoPulses, CrvCoincidenceClusterFinder ]
+  e1 : [ crvDigiDQM, crvStatusDQM, crvRecoDQM, outfileReco, @sequence::EventNtuple.EndPath ]
 
   trigger_paths  : [t1]
   end_paths      : [e1]
@@ -56,47 +86,49 @@ outputs:
   outfileReco :
   {
     module_type   :   RootOutput
-    fileName      :   "crvRecoExtracted.art"
+    fileName      :   "rec.owner.desc.dsconf.seq.art"
     outputCommands : [ "keep *_*_*_*" ,
                        "drop artdaq::*_*_*_*" ]
   }
 }
 
 #include "Offline/CRVReco/fcl/epilog_extracted.fcl"
-physics.producers.CrvCoincidenceClusterFinder.sectorConfig[0].PEthreshold : 8  #EX (CRV-T modules)
-physics.producers.CrvCoincidenceClusterFinder.sectorConfig[1].PEthreshold : 8  #T1 (CRV-DS modules)
-physics.producers.CrvCoincidenceClusterFinder.sectorConfig[2].PEthreshold : 8  #T2 (CRV-LE modules)
-physics.producers.CrvCoincidenceClusterFinder.sectorConfig[0].maxTimeDifference : 10
-physics.producers.CrvCoincidenceClusterFinder.sectorConfig[1].maxTimeDifference : 10
-physics.producers.CrvCoincidenceClusterFinder.sectorConfig[2].maxTimeDifference : 10
-physics.producers.CrvCoincidenceClusterFinder.sectorConfig[0].coincidenceLayers : 3
-physics.producers.CrvCoincidenceClusterFinder.sectorConfig[1].coincidenceLayers : 4 #trigger sector
-physics.producers.CrvCoincidenceClusterFinder.sectorConfig[2].coincidenceLayers : 4 #trigger sector
 
 #include "Production/JobConfig/common/epilog.fcl"
-physics.analyzers.EventNtuple.FillMCInfo : false
-physics.analyzers.EventNtuple.FillCRVDigis : true
-physics.analyzers.EventNtuple.FillCRVPulses : false
-physics.analyzers.EventNtuple.branches : [ ] # no track branches
-physics.analyzers.EventNtuple.FillCaloClusters : false # no calorimeter
-physics.analyzers.EventNtuple.FillCaloHits : false # no calorimeter
-physics.analyzers.EventNtuple.FillCaloClustersMC : false # no calorimeter
-physics.analyzers.EventNtuple.FillCaloSimInfos : false # no calorimeter
+physics.producers.CrvCoincidenceClusterFinder.ignoreSecondaryPulses : false  //obsolete (needs to stay false)
+physics.producers.CrvRecoPulses.removeRingingArtifacts : true  //remove ringing artifacts in a waveform
+physics.analyzers.EventNtuple.mc.fill : false
+# The EventHeader (event window tag) is made by the CFO decoder, EWMProducer
+physics.analyzers.EventNtuple.EventHeaderTag : "EWMProducer"
+physics.analyzers.EventNtuple.trk.fill : false
+physics.analyzers.EventNtuple.calo.fill : false
+physics.analyzers.EventNtuple.helices.fill : false
+physics.analyzers.EventNtuple.timeclusters.fill : false
+physics.analyzers.EventNtuple.lineseeds.fill : false
+physics.analyzers.EventNtuple.lumistream.fill : false
+physics.analyzers.EventNtuple.subruns.genEventCount.include : false
+physics.analyzers.EventNtuple.subruns.cosmicLivetime.include : false
 physics.analyzers.EventNtuple.RecoCountTag : ""
 physics.analyzers.EventNtuple.PBTTag : ""
 physics.analyzers.EventNtuple.hasCRV : false  #false prevents skipping events without CRV content in the ntuple
 physics.analyzers.EventNtuple.FillTriggerInfo : false
-physics.analyzers.EventNtuple.CrvDigisTag : "CrvDigi"
-physics.analyzers.EventNtuple.CrvCoincidencesTag: "CrvCoincidenceClusterFinder"
-physics.analyzers.EventNtuple.CrvRecoPulsesTag: "CrvRecoPulses"
+physics.analyzers.EventNtuple.crv.digisTag : "CrvDigi"
+physics.analyzers.EventNtuple.crv.coincidencesTag: "CrvCoincidenceClusterFinder"
+physics.analyzers.EventNtuple.crv.recoPulsesTag: "CrvRecoPulses"
+physics.analyzers.EventNtuple.crv.fillDigis : true
+physics.analyzers.EventNtuple.crv.fillPulses : true
+physics.analyzers.EventNtuple.crv.keepUnclusteredPulses : true
 
-services.TFileService.fileName : "crvRecoExtracted.root"
-services.GeometryService.inputFile: "Offline/Mu2eG4/geom/geom_common_extracted.txt"
-services.ProditionsService.crvStatus.useDb: true
-services.ProditionsService.crvCalib.useDb: true
-#current status and calibration until we can use the database
-services.DbService.textFile : ["Offline/CRVConditions/data/status_extracted_20260221.txt","Offline/CRVConditions/data/calib_extracted_20260221.txt"]
+services.TFileService.fileName     : "ntd.owner.desc.dsconf.seq.root"
+services.GeometryService.inputFile : "Offline/Mu2eG4/geom/geom_common_extracted.txt"
+services.ProditionsService.crvStatus.useDb : true
+services.ProditionsService.crvCalib.useDb  : true
+services.DbService.purpose : CRV_COMMISSIONING
+services.DbService.version : v1_0
+services.DbService.nearestMatch : true
 services.DbService.verbose : 0
-services.TimeTracker.printSummary: true
-services.scheduler.wantSummary: true
+#current status and calibration until we can use the database
+#services.DbService.textFile : ["Offline/CRVConditions/data/status_extracted_20260816.txt","Offline/CRVConditions/data/calibSiPM_extracted_20260816.txt","Offline/CRVConditions/data/calibTime_extracted_20260816.txt"]
+services.TimeTracker.printSummary : true
+services.scheduler.wantSummary    : true
 services.message.destinations.log.outputStatistics : true
