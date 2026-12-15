@@ -1,0 +1,42 @@
+# pass1 for data from STM Digis
+#
+
+#include "Offline/fcl/standardServices.fcl"
+#include "Offline/STMReco/fcl/prolog.fcl"
+
+process_name : STMPass1EventNtuples
+
+services :
+{
+  @table::Services.Core
+}
+
+source : {
+   module_type : RootInput
+   fileNames   : @nil
+   maxEvents   : -1
+}
+
+physics : {
+   filters : { }
+   producers : { }
+   analyzers : {
+      phTreeHPGe : {
+         module_type : STMPHDigiTree
+         phDigiTag   : "makeSTMDigis:phHPGe"
+      }
+
+      phTreeLaBr : {
+         module_type : STMPHDigiTree
+         phDigiTag   : "makeSTMDigis:phLaBr"
+      }
+   }
+   # setup paths
+   anaPath : [ phTreeHPGe, phTreeLaBr ]
+   end_paths : [ anaPath ]
+}
+
+services.TFileService.fileName : "STMPass1_ntuple.root"
+# print summaries
+services.scheduler.wantSummary : true
+services.TimeTracker.printSummary : true

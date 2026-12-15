@@ -1,0 +1,71 @@
+# Pass1 for STM Digi File Calibrations
+# Two possible analyses paths
+# reco.art
+# ntd.root
+
+#include "Offline/fcl/standardServices.fcl"
+#include "Offline/STMReco/fcl/prolog.fcl"
+
+process_name : StmPass1Calibrations
+
+services :
+{
+  @table::Services.Core
+  TFileService : {
+    fileName : "STMPass1_calib_tree.root"
+  }
+}
+
+source : {
+   module_type : RootInput
+}
+
+physics : {
+   filters   : { }
+   producers : {
+     stmHitsHPGe : {
+       module_type       : MakeSTMHits
+       stmPHDigisMapTag  : "makeSTMDigis:phHPGe"
+       samplingFrequency : 300.0 // MHz
+       mCalibConstant    : 0.374 // KeV / ADC
+       cCalibConstant    : 1.63  // KeV
+     }
+     stmHitsLaBr : {
+       module_type       : MakeSTMHits
+       stmPHDigisMapTag  : "makeSTMDigis:phLaBr"
+       samplingFrequency : 300.0 // MHz
+       mCalibConstant    : 0.358 // KeV / ADC
+       cCalibConstant    : 6.097 // KeV
+     }
+   }
+   
+   analyzers : {
+     stmHitsTreeHPGe : {
+       module_type    : STMHitsTree
+       stmHitsMapTag  : "stmHitsHPGe"
+     }
+     stmHitsTreeLaBr : {
+       module_type    : STMHitsTree
+       stmHitsMapTag  : "stmHitsLaBr"
+     }
+   }
+
+   # setup paths
+   t1 : [ stmHitsHPGe, stmHitsLaBr ]
+   e1 : [ recOutput ]
+   a1 : [ stmHitsTreeHPGe, stmHitsTreeLaBr ]
+
+   trigger_paths : [ t1 ]
+   end_paths : [ a1, e1 ]
+}
+
+outputs : {
+   recOutput : {
+      module_type   : RootOutput
+      fileName      : "Pass1_rec.art"
+  }
+}
+
+# print summaries
+services.scheduler.wantSummary    : true
+services.TimeTracker.printSummary : true

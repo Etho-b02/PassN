@@ -1,0 +1,78 @@
+# Pass1 for data unpacking for STM Files
+#
+
+#include "Offline/fcl/standardServices.fcl"
+#include "Offline/STMReco/fcl/prolog.fcl"
+
+process_name : StmPass1Unpacking
+
+services :
+{
+  @table::Services.Core
+}
+
+source : {
+   module_type : RootInput
+   fileNames   : @nil
+   maxEvents   : -1
+}
+
+physics : {
+   filters : { }
+   producers : {
+      makeSTMDigis : {
+         module_type             : STMDigisFromFragments
+         stmTag                  : "daq:ContainerSTM"
+         verbosityLevel          : 1
+         saveSTMFragSummary      : true
+         saveRawWaveformsHPGe    : false
+         saveZSWaveformsHPGe     : false
+         saveRawWaveformsLaBr    : false
+         saveZSWaveformsLaBr     : false
+        }
+   }
+
+   analyzers : {
+      dqmStm : {
+         module_type         : DqmStm
+         phHPGeTag           : "makeSTMDigis:phHPGe"
+         phLaBrTag           : "makeSTMDigis:phLaBr"
+         rawHPGeTag          : "makeSTMDigis:rawHPGe"
+         rawLaBrTag          : "makeSTMDigis:rawLaBr"
+         zsHPGeTag           : "makeSTMDigis:zsHPGe"
+         zsLaBrTag           : "makeSTMDigis:zsLaBr"
+         HPGefragSummaryTag  : "makeSTMDigis:stmFragSummaryHPGe"
+         LaBrfragSummaryTag  : "makeSTMDigis:stmFragSummaryLaBr"
+
+         HPGeSlope           : 0.374 // KeV per ADC
+         HPGeIntercept       : 1.063 // KeV
+         LaBrSlope           : 0.358 // KeV per ADC
+         LaBrIntercept       : 6.097 // KeV
+      }
+   }
+   # setup paths
+   trigPath  : [ makeSTMDigis ]
+   e1        : [ stmOutput ]
+   anaPath   : [ dqmStm ]
+
+   trigger_paths : [trigPath]
+   end_paths     : [ anaPath, e1 ]
+}
+
+outputs : {
+   stmOutput : {
+      module_type    : RootOutput
+      fileName       : "Pass1.dig.stm.art"
+      outputCommands : [ "drop *_*_*_*",
+                         "keep mu2e::*_makeSTMDigis_phHPGe_*",
+                         "keep mu2e::*_makeSTMDigis_phLaBr_*",
+
+                         "keep mu2e::*_makeSTMDigis_stmFragSummaryHPGe_*",
+                         "keep mu2e::*_makeSTMDigis_stmFragSummaryLaBr_*"]
+   }
+}
+
+services.TFileService.fileName : "STMPass1_dqm.root"
+# print summaries
+services.scheduler.wantSummary : true
+services.TimeTracker.printSummary : true
