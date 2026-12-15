@@ -12,7 +12,7 @@ services :
 {
   @table::Services.Core
   TFileService : {
-    fileName : "STMPass1_calib_tree.root"
+    fileName : "STMPass1_calib_ntuple.root"
   }
 }
 
@@ -62,7 +62,7 @@ physics : {
 outputs : {
    recOutput : {
       module_type   : RootOutput
-      fileName      : "Pass1_rec.art"
+      fileName      : "STMPass1_rec.art"
   }
 }
 
