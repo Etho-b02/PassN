@@ -36,6 +36,7 @@ physics : {
 
    analyzers : {
       dqmStm : {
+         # If data product is missing use : "" 
          module_type         : DqmStm
          phHPGeTag           : "makeSTMDigis:phHPGe"
          phLaBrTag           : "makeSTMDigis:phLaBr"
@@ -46,10 +47,13 @@ physics : {
          HPGefragSummaryTag  : "makeSTMDigis:stmFragSummaryHPGe"
          LaBrfragSummaryTag  : "makeSTMDigis:stmFragSummaryLaBr"
 
-         HPGeSlope           : 0.374 # KeV per ADC
-         HPGeIntercept       : 1.063 # KeV
-         LaBrSlope           : 0.358 # KeV per ADC
-         LaBrIntercept       : 6.097 # KeV
+         # Constants from Doc-#58725-v3
+         # PH = -ADC
+         # Energy [keV] = slope * PH + intercept
+         HPGeSlope           : 0.374 // KeV per ADC
+         HPGeIntercept       : -1.63 // KeV
+         LaBrSlope           : 0.358 // KeV per ADC
+         LaBrIntercept       : -6.097 // KeV
       }
    }
    # setup paths
@@ -64,7 +68,7 @@ physics : {
 outputs : {
    stmOutput : {
       module_type    : RootOutput
-      fileName       : "Pass1.dig.stm.art"
+      fileName       : "dig.stm.art"
       outputCommands : [ "drop *_*_*_*",
                          "keep mu2e::*_makeSTMDigis_phHPGe_*",
                          "keep mu2e::*_makeSTMDigis_phLaBr_*",
@@ -74,7 +78,7 @@ outputs : {
    }
 }
 
-services.TFileService.fileName : "STMPass1_dqm.root"
+services.TFileService.fileName : "dqm.stm.root"
 # print summaries
 services.scheduler.wantSummary : true
 services.TimeTracker.printSummary : true

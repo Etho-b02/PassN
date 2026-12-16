@@ -12,7 +12,7 @@ services :
 {
   @table::Services.Core
   TFileService : {
-    fileName : "STMPass1_calib_ntuple.root"
+    fileName : "calib.stm.root"
   }
 }
 
@@ -43,12 +43,12 @@ physics : {
      stmHitsTreeHPGe : {
        module_type    : STMHitsTree
        stmHitsMapTag  : "stmHitsHPGe"
-       maxEnergy       : 1000
+       maxEnergy       : 1800
      }
      stmHitsTreeLaBr : {
        module_type    : STMHitsTree
        stmHitsMapTag  : "stmHitsLaBr"
-       maxEnergy      : 3500
+       maxEnergy      : 1800
      }
    }
 
@@ -64,7 +64,7 @@ physics : {
 outputs : {
    recOutput : {
       module_type   : RootOutput
-      fileName      : "STMPass1_rec.art"
+      fileName      : "rec.stm.art"
   }
 }
 
