@@ -26,16 +26,16 @@ physics : {
      stmHitsHPGe : {
        module_type       : MakeSTMHits
        stmPHDigisMapTag  : "makeSTMDigis:phHPGe"
-       samplingFrequency : 300.0 // MHz
-       mCalibConstant    : 0.374 // KeV / ADC
-       cCalibConstant    : 1.63  // KeV
+       samplingFrequency : 300.0 # MHz
+       mCalibConstant    : 0.374 # KeV / ADC
+       cCalibConstant    : -1.63  # KeV
      }
      stmHitsLaBr : {
        module_type       : MakeSTMHits
        stmPHDigisMapTag  : "makeSTMDigis:phLaBr"
-       samplingFrequency : 300.0 // MHz
-       mCalibConstant    : 0.358 // KeV / ADC
-       cCalibConstant    : 6.097 // KeV
+       samplingFrequency : 300.0 # MHz
+       mCalibConstant    : 0.358 # KeV / ADC
+       cCalibConstant    : -6.097 # KeV
      }
    }
    
@@ -43,12 +43,12 @@ physics : {
      stmHitsTreeHPGe : {
        module_type    : STMHitsTree
        stmHitsMapTag  : "stmHitsHPGe"
-       maxEnergy       : 1800
+       maxEnergy       : 2000
      }
      stmHitsTreeLaBr : {
        module_type    : STMHitsTree
        stmHitsMapTag  : "stmHitsLaBr"
-       maxEnergy      : 1800
+       maxEnergy      : 2000
      }
    }
 
