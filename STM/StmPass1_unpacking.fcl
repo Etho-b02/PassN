@@ -26,11 +26,11 @@ physics : {
          verbosityLevel          : 0
          saveSTMFragSummary : true
          saveRawWaveformsWithHeaderHPGe: false
-         saveRawWaveformsHPGe: false
-         saveZSWaveformsHPGe: false
+         saveRawWaveformsHPGe: true
+         saveZSWaveformsHPGe: true
          saveRawWaveformsWithHeaderLaBr: false
-         saveRawWaveformsLaBr: false
-         saveZSWaveformsLaBr: false
+         saveRawWaveformsLaBr: true
+         saveZSWaveformsLaBr: true
         }
    }
 

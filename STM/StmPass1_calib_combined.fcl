@@ -43,10 +43,12 @@ physics : {
      stmHitsTreeHPGe : {
        module_type    : STMHitsTree
        stmHitsMapTag  : "stmHitsHPGe"
+       maxEnergy       : 1000
      }
      stmHitsTreeLaBr : {
        module_type    : STMHitsTree
        stmHitsMapTag  : "stmHitsLaBr"
+       maxEnergy      : 3500
      }
    }
 
