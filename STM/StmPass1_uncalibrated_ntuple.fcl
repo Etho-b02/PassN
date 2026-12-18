@@ -36,7 +36,7 @@ physics : {
    end_paths : [ anaPath ]
 }
 
-services.TFileService.fileName : "uncalib.stm.root"
+services.TFileService.fileName : "uncalib.root"
 # print summaries
 services.scheduler.wantSummary : true
 services.TimeTracker.printSummary : true

@@ -4,7 +4,6 @@
 # ntd.root
 
 #include "Offline/fcl/standardServices.fcl"
-#include "Offline/STMReco/fcl/prolog.fcl"
 
 process_name : StmPass1Calibrations
 
@@ -12,7 +11,7 @@ services :
 {
   @table::Services.Core
   TFileService : {
-    fileName : "calib.stm.root"
+    fileName : "calib.root"
   }
 }
 
@@ -64,7 +63,7 @@ physics : {
 outputs : {
    recOutput : {
       module_type   : RootOutput
-      fileName      : "rec.stm.art"
+      fileName      : "rec.art"
   }
 }
 

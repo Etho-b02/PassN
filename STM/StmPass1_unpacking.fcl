@@ -2,7 +2,6 @@
 #
 
 #include "Offline/fcl/standardServices.fcl"
-#include "Offline/STMReco/fcl/prolog.fcl"
 
 process_name : StmPass1Unpacking
 
@@ -68,7 +67,7 @@ physics : {
 outputs : {
    stmOutput : {
       module_type    : RootOutput
-      fileName       : "dig.stm.art"
+      fileName       : "dig.art"
       outputCommands : [ "drop *_*_*_*",
                          "keep mu2e::*_makeSTMDigis_phHPGe_*",
                          "keep mu2e::*_makeSTMDigis_phLaBr_*",
@@ -78,7 +77,7 @@ outputs : {
    }
 }
 
-services.TFileService.fileName : "dqm.stm.root"
+services.TFileService.fileName : "dqm.root"
 # print summaries
 services.scheduler.wantSummary : true
 services.TimeTracker.printSummary : true
